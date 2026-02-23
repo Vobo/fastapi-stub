@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str
     SERVER_URL: str
     ENVIRONMENT: Environment
+    SECRET_KEY: str
 
     POSTGRES_URL: PostgresDsn
 

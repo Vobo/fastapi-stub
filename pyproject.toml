@@ -27,6 +27,9 @@ dependencies = [
     "ddsql==0.0.2",
     "redis==6.4.0",
     "aiokafka==0.13.0",
+    "bcrypt==4.1.2",
+    "PyJWT==2.8.0",
+    "email-validator==2.1.0",
 ]
 
 [dependency-groups]

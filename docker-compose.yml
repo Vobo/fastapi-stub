@@ -11,9 +11,9 @@ x-server-template: &server-template
         - .:/app
     depends_on:
         - postgres
-        - clickhouse
-        - redis
-        - kafka
+#        - clickhouse
+#        - redis
+#        - kafka
 
 services:
     server:
