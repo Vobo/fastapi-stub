@@ -1,7 +1,8 @@
 from datetime import timedelta
 
-import dramatiq
 from pydantic import EmailStr
+
+import dramatiq
 
 from ddutils.convertors import convert_timedelta_to_milliseconds
 

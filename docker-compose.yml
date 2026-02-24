@@ -11,17 +11,16 @@ x-server-template: &server-template
         - .:/app
     depends_on:
         - postgres
-#        - clickhouse
-#        - redis
-#        - kafka
-
+        - redis
 services:
     server:
         <<: *server-template
         command: python manage.py runserver
         ports:
             - 8000:8000
-
+        depends_on:
+            - worker
+            - scheduler
     worker:
         <<: *server-template
         command: python manage.py runworker --processes 2 --threads 20

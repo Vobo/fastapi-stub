@@ -11,7 +11,6 @@ from app.auth_context.infrastructure.models.password_reset_token_model import Pa
 
 
 class PasswordResetTokenRepository(Repository):
-
     @staticmethod
     async def get_by_filters(email: str, token: str) -> PasswordResetToken | None:
         """Get reset token by email and token string."""
@@ -29,9 +28,7 @@ class PasswordResetTokenRepository(Repository):
     async def get_list() -> list[PasswordResetToken]:
         """Get all expired tokens."""
         async with Atomic() as session:
-            statement = select(PasswordResetTokenModel).where(
-                PasswordResetTokenModel.expires_at < datetime.utcnow()
-            )
+            statement = select(PasswordResetTokenModel).where(PasswordResetTokenModel.expires_at < datetime.now())
             result = await session.execute(statement)
             instances = result.scalars().all()
             return [instance.to_entity() for instance in instances]
@@ -50,7 +47,10 @@ class PasswordResetTokenRepository(Repository):
         async with Atomic() as session:
             instance = await session.get(PasswordResetTokenModel, token.password_reset_token_id)
             if instance:
-                instance.update_from_entity(token)
+                instance.email = token.email
+                instance.token = token.token
+                instance.expires_at = token.expires_at
+                instance.used_at = token.used_at
                 await session.flush()
 
     @staticmethod

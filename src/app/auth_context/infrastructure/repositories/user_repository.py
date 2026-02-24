@@ -4,12 +4,11 @@ from dddesign.structure.infrastructure.repositories import Repository
 
 from config.databases.postgres import Atomic
 
-from app.auth_context.domains.entities.user import User, UserId
+from app.auth_context.domains.entities.user import User
 from app.auth_context.infrastructure.models.user_model import UserModel
 
 
 class UserRepository(Repository):
-
     @staticmethod
     async def get_by_filters(email: str) -> User | None:
         """Get user by email."""
@@ -33,7 +32,8 @@ class UserRepository(Repository):
         async with Atomic() as session:
             instance = await session.get(UserModel, user.user_id)
             if instance:
-                instance.update_from_entity(user)
+                instance.email = user.email
+                instance.hashed_password = user.hashed_password
                 await session.flush()
 
 

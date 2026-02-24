@@ -2,10 +2,7 @@ from pydantic import EmailStr
 
 from dddesign.structure.applications import Application
 
-from app.auth_context.infrastructure.adapters.external.email_adapter import (
-    EmailAdapterInterface,
-    console_email_adapter_impl,
-)
+from app.auth_context.infrastructure.adapters.external.email_adapter import EmailAdapterInterface, console_email_adapter_impl
 
 
 class EmailApp(Application):

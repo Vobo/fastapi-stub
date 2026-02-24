@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from dddesign.structure.applications import Application
 
@@ -43,10 +43,7 @@ class AuthApp(Application):
         await self.user_repo.create(user)
 
         # Send welcome email asynchronously
-        dramatiq_facade_impl.send_task(
-            task_name='auth_send_welcome_email_task',
-            email=data.email,
-        )
+        dramatiq_facade_impl.send_task(task_name='auth_send_welcome_email_task', email=data.email)
 
         # Generate JWT token
         access_token = self.auth_service.create_access_token(str(user.user_id))
@@ -82,27 +79,21 @@ class AuthApp(Application):
         reset_token = ResetToken.generate()
 
         # Set token expiration (1 hour)
-        expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+        expires_at = datetime.now() + timedelta(hours=1)
 
         # Create password reset token record
-        password_reset_token = PasswordResetToken(
-            email=data.email, token=reset_token.token, expires_at=expires_at
-        )
+        password_reset_token = PasswordResetToken(email=data.email, token=reset_token.token, expires_at=expires_at)
         await self.password_reset_token_repo.create(password_reset_token)
 
         # Send reset email asynchronously
         dramatiq_facade_impl.send_task(
-            task_name='auth_send_password_reset_email_task',
-            email=data.email,
-            reset_token=reset_token.token,
+            task_name='auth_send_password_reset_email_task', email=data.email, reset_token=reset_token.token
         )
 
     async def reset_password(self, data: PasswordResetConfirmDTO) -> None:
         """Reset password using token."""
         # Get reset token
-        reset_token_entity = await self.password_reset_token_repo.get_by_filters(
-            email=data.email, token=data.token
-        )
+        reset_token_entity = await self.password_reset_token_repo.get_by_filters(email=data.email, token=data.token)
         if not reset_token_entity:
             raise InvalidCredentialsError()
 
@@ -111,7 +102,7 @@ class AuthApp(Application):
             raise InvalidCredentialsError()
 
         # Check if token is expired
-        if reset_token_entity.expires_at < datetime.now(timezone.utc):
+        if reset_token_entity.expires_at < datetime.now():
             raise InvalidCredentialsError()
 
         # Get user by email
@@ -127,7 +118,7 @@ class AuthApp(Application):
         await self.user_repo.update(user)
 
         # Mark token as used
-        reset_token_entity.used_at = datetime.now(timezone.utc)
+        reset_token_entity.used_at = datetime.now()
         await self.password_reset_token_repo.update(reset_token_entity)
 
     async def cleanup_expired_tokens(self) -> int:

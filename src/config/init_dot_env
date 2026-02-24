@@ -13,3 +13,4 @@ KAFKA_TOPIC_PARTITIONS_PROFILE_EVENT=1
 # not represented in settings
 DB_CONNECTIONS_CLOSER_PATH=config.databases.services.db_connections_closer.close_db_connections
 SQL_TEMPLATES_DIR=/app/src/templates/sql/
+SECRET_KEY=secret

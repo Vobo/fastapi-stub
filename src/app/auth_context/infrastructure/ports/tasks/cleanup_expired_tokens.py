@@ -11,7 +11,7 @@ from app.auth_context.applications.auth import auth_app_impl
 
 @cron('0 * * * *')  # every hour at minute 0
 @dramatiq.actor(
-    queue_name='auth_context',
+    queue_name='maintenance',
     priority=0,
     max_retries=3,
     min_backoff=convert_timedelta_to_milliseconds(timedelta(minutes=1)),
